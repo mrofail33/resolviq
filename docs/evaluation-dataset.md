@@ -1,34 +1,24 @@
 # Structured Extraction Evaluation
 
-Safe interview claim:
+The default extraction client is a deterministic, rule-based mock. An optional live-model integration exists, but no live-model accuracy is established by these results.
 
-> I added a small known-answer evaluation set for document extraction and test it against the structured JSON output.
+## Current benchmark
 
-## Final AI flow
+Run `python scripts/benchmark_extraction.py` from `backend/`.
+The benchmark generates 45 synthetic documents from three templates (15 per category) and checks company, amount, and date against known answers: 135 exact-match field checks.
 
-```text
-Document -> LLM/mock LLM -> structured JSON -> Pydantic validation -> PostgreSQL
-```
+The corrected local run passed 135/135 checks, with 45/45 schema-valid outputs. Per-field accuracy is recorded separately in `backend/evaluation/results/resolviq_extraction_summary.json`. Those results apply only to the generated templates. They do not establish performance on varied real documents, PDFs, or live LLM responses.
 
-## What the evaluation checks
+Category is selected by the user. Reason text is templated from that category, so neither is counted as extracted information. The earlier 83.3% aggregate used 180 checks including templated reasons and contained a case-sensitive company-matching defect; it is superseded and not directly comparable.
 
-The dataset lives at `backend/evaluation/case_extraction_eval.json`.
+## Provenance
 
-Each known document checks:
+Structured output carries application-controlled `analysis_provider` and `fallback_reason` fields. The API persists them in `analysis_runs`, returns the latest run on case reads, and the dashboard labels demo output. Provider exceptions record only their type, not potentially sensitive exception messages. Tests exercise both success and failure with substitutes; they make no live API calls.
 
-- company
-- disputed amount
-- claim type
-- claim reason
+## Additional regression coverage
 
-The test is `backend/tests/test_evaluation.py`. It runs in CI and verifies that the extraction flow returns the expected structured fields.
+Tests cover grouped currency amounts, malformed currency, zero amounts, invalid calendar dates, capitalized company labels, model metadata overrides, missing configuration, and persisted provenance. See [currency parsing case study](currency-parsing-case-study.md).
 
-## What not to claim yet
+## Remaining limitations
 
-- Do not claim production model evaluation.
-- Do not claim large-scale benchmark coverage.
-- Do not claim RAG or vector search.
-
-## Simple next upgrade
-
-Add 20-30 more realistic documents and report per-field accuracy for company, amount, date, claim type, and reason.
+The benchmark uses three repeated templates. Broader evaluation needs independently authored documents, ambiguous/missing fields, multiple currencies, and separate live-provider results. Schema validity does not mean the extracted facts are correct.

@@ -92,6 +92,14 @@ export function CaseDetail({ activeCase, onUpload, onStatusChange, onDeadline }:
 
         <section className="panel">
           <h3>Case analysis</h3>
+          {activeCase.analysis_provider && (
+            <p role="status">
+              {activeCase.analysis_provider === "mock"
+                ? "Demo analysis: uses rules and templates. Review all extracted details."
+                : "AI-assisted analysis: review all extracted details."}
+              {activeCase.fallback_reason && " AI extraction was unavailable, so demo analysis was used."}
+            </p>
+          )}
           <p><strong>Reason:</strong> {activeCase.dispute_reason ?? "Waiting for document analysis."}</p>
           <h4>Evidence</h4>
           <ul>{activeCase.evidence.map((item) => <li key={item}>{item}</li>)}</ul>

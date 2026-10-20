@@ -46,6 +46,8 @@ class StructuredDate(BaseModel):
 
 
 class StructuredCaseAnalysis(BaseModel):
+    analysis_provider: str = "mock"
+    fallback_reason: str | None = None
     summary: str = Field(min_length=20)
     company: str = Field(min_length=2, max_length=160)
     disputed_amount: Decimal | None = Field(default=None, ge=0)
@@ -61,6 +63,8 @@ class StructuredCaseAnalysis(BaseModel):
 
 
 class CaseRead(BaseModel):
+    analysis_provider: str | None = None
+    fallback_reason: str | None = None
     id: int
     title: str
     category: CaseCategory

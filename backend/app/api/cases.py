@@ -7,6 +7,7 @@ from app.core.auth import require_demo_user
 from app.core.config import get_settings
 from app.db.session import get_db
 from app.models.case import (
+    AnalysisRun,
     Case,
     Deadline,
     Document,
@@ -113,12 +114,18 @@ async def upload_document(
     )
     db.add(document)
 
-    analysis = get_ai_client().analyze_documents(case.category, extracted_text)
+    ai_client = get_ai_client()
+    analysis = ai_client.analyze_documents(case.category, extracted_text)
     case.summary = analysis.summary
     case.company = analysis.company
     case.disputed_amount = analysis.disputed_amount
     case.dispute_reason = analysis.dispute_reason
-    case.generated_draft = get_ai_client().generate_draft(case.category, analysis)
+    case.generated_draft = ai_client.generate_draft(case.category, analysis)
+    db.flush()
+    db.add(AnalysisRun(
+        case_id=case.id, document_id=document.id,
+        provider=analysis.analysis_provider, fallback_reason=analysis.fallback_reason,
+    ))
 
     _replace_analysis_rows(db, case.id, analysis)
     db.commit()
@@ -158,6 +165,10 @@ def _replace_analysis_rows(db: Session, case_id: int, analysis) -> None:
 
 def _case_to_read(db: Session, case: Case) -> CaseRead:
     data = CaseRead.model_validate(case)
+    latest_run = db.scalar(select(AnalysisRun).where(AnalysisRun.case_id == case.id).order_by(AnalysisRun.id.desc()))
+    if latest_run is not None:
+        data.analysis_provider = latest_run.provider
+        data.fallback_reason = latest_run.fallback_reason
     data.evidence = [
         item.label for item in db.scalars(select(EvidenceItem).where(EvidenceItem.case_id == case.id)).all()
     ]

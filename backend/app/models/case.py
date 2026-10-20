@@ -73,6 +73,18 @@ class Document(Base):
     case: Mapped[Case] = relationship(back_populates="documents")
 
 
+class AnalysisRun(Base):
+    """Persist extraction provenance without altering existing case columns."""
+
+    __tablename__ = "analysis_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    case_id: Mapped[int] = mapped_column(ForeignKey("cases.id"), index=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id"))
+    provider: Mapped[str] = mapped_column(String(30))
+    fallback_reason: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
+
 class EvidenceItem(Base):
     __tablename__ = "evidence_items"
 

@@ -22,6 +22,8 @@ export interface ImportantDate {
 }
 
 export interface CaseRecord {
+  analysis_provider: string | null;
+  fallback_reason: string | null;
   id: number;
   title: string;
   category: CaseCategory;
