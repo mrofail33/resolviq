@@ -93,23 +93,36 @@ async def upload_document(
         raise HTTPException(status_code=404, detail="Case not found")
 
     content = await file.read()
-    if not content:
-        raise HTTPException(status_code=400, detail="Uploaded document is empty")
-
     try:
-        extracted_text = extract_text_from_upload(file.filename or "upload.txt", content)
+        ingest_document(db, case, file.filename or "upload.txt", file.content_type, content)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    db.commit()
+    db.refresh(case)
+    return _case_to_read(db, case)
+
+
+def ingest_document(
+    db: Session, case: Case, filename: str, content_type: str | None, content: bytes
+) -> Document:
+    """Store a document, analyze it, and update the case. The caller commits.
+
+    Used by the upload endpoint and by the demo seed, so both take the same path.
+    Raises ValueError for an empty or unreadable document.
+    """
+    if not content:
+        raise ValueError("Uploaded document is empty")
+    extracted_text = extract_text_from_upload(filename, content)
 
     settings = get_settings()
     Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
-    safe_name = Path(file.filename or "upload.txt").name
-    Path(settings.upload_dir, f"case-{case_id}-{safe_name}").write_bytes(content)
+    safe_name = Path(filename).name
+    Path(settings.upload_dir, f"case-{case.id}-{safe_name}").write_bytes(content)
 
     document = Document(
         case_id=case.id,
         filename=safe_name,
-        content_type=file.content_type or "application/octet-stream",
+        content_type=content_type or "application/octet-stream",
         extracted_text=extracted_text,
     )
     db.add(document)
@@ -128,9 +141,7 @@ async def upload_document(
     ))
 
     _replace_analysis_rows(db, case.id, analysis)
-    db.commit()
-    db.refresh(case)
-    return _case_to_read(db, case)
+    return document
 
 
 @router.post("/{case_id}/deadlines", response_model=DeadlineRead, status_code=status.HTTP_201_CREATED)
