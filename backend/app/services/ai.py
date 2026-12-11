@@ -32,7 +32,7 @@ class MockAIClient(AIClient):
         missing = _missing_info(category, text)
         summary = (
             f"The user appears to have a {category.value} case involving {company}. "
-            f"The available documents describe a dispute about {reason.lower()}."
+            f"The available documents describe a dispute about {reason.lower().rstrip('.')}."
         )
         return StructuredCaseAnalysis(
             analysis_provider="mock",

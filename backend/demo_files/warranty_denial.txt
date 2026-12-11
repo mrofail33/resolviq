@@ -1,0 +1,9 @@
+Manufacturer: Northstar Laptops
+Order NB-20417, purchased 2026-03-14 for $1,249.99
+Warranty: 12 months parts and labor. Receipt attached.
+
+Email from Northstar Support on 2026-09-02:
+Your warranty claim has been denied. The hinge crack is classed as accidental damage.
+
+Customer notes: the hinge cracked during normal opening. Northstar's own service
+bulletin SB-114 lists the same hinge fault on this model.
