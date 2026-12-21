@@ -40,3 +40,19 @@ jobs:
         run: npm ci
       - name: Build frontend
         run: npm run build
+
+  portfolio-lab:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r helpdesk-retrieval-lab/requirements.txt
+      - run: python -m unittest discover -v
+        working-directory: helpdesk-retrieval-lab
