@@ -1,0 +1,69 @@
+{
+  "answerable": 18,
+  "unsupported": 6,
+  "thresholds": [
+    {
+      "threshold": 0.05,
+      "top_one_correct": 18,
+      "correct_escalations": 6,
+      "wrong_articles": 0,
+      "errors": []
+    },
+    {
+      "threshold": 0.15,
+      "top_one_correct": 18,
+      "correct_escalations": 6,
+      "wrong_articles": 0,
+      "errors": []
+    },
+    {
+      "threshold": 0.25,
+      "top_one_correct": 17,
+      "correct_escalations": 6,
+      "wrong_articles": 0,
+      "errors": [
+        {
+          "query": "What does reconciliation compare?",
+          "expected": "trading-algorithms",
+          "returned": null
+        }
+      ]
+    },
+    {
+      "threshold": 0.35,
+      "top_one_correct": 13,
+      "correct_escalations": 6,
+      "wrong_articles": 0,
+      "errors": [
+        {
+          "query": "What happens when Redis is unavailable?",
+          "expected": "url-shortener-analytics-service",
+          "returned": null
+        },
+        {
+          "query": "What does reconciliation compare?",
+          "expected": "trading-algorithms",
+          "returned": null
+        },
+        {
+          "query": "How is FIFO profit calculated?",
+          "expected": "trading-algorithms",
+          "returned": null
+        },
+        {
+          "query": "Who drafts my dispute complaint?",
+          "expected": "resolviq",
+          "returned": null
+        },
+        {
+          "query": "Why is the demo slow on first load?",
+          "expected": "helpdesk-companion",
+          "returned": null
+        }
+      ]
+    }
+  ],
+  "warm_queries": 240,
+  "median_ms": 0.203,
+  "p95_ms": 0.326
+}

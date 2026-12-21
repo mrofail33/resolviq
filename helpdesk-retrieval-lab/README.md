@@ -1,22 +1,20 @@
-# Access-scoped help desk retrieval lab
+# Service desk retrieval and escalation benchmark
 
-AI-assisted portfolio extension, isolated from the original application.
+[Threshold results and errors](benchmark.json) · [Test log](verification.txt) · [Original role fixtures](lab.py)
 
-## Architecture and scope
+This AI-assisted offline experiment asks whether a service desk can return a suitable reference without making a model call. Nine short articles summarize the author's repository READMEs. Each result links to its repository. A trusted caller supplies the role. The guest index excludes three simulated staff references before fitting TF-IDF. All underlying repository material is public.
 
-Trusted caller role -> document filtering -> token-overlap retrieval -> extractive answer or escalation. The role must come from authenticated server-side identity when integrated; this isolated module does not provide authentication. No LLM calls, real data or production integration. The small fixture is a regression suite, not a general measure of accuracy or prompt-injection resistance.
+## Run locally
 
-## Reproduce locally
+Use a clean Python 3.12 environment in this directory.
 
-Python 3.11+ in an isolated environment. No third-party packages needed. 
+    pip install -r requirements.txt
+    python -m unittest discover -v
+    python desk.py
+    python -c "from desk import Desk; print(Desk('guest').reply('What if Redis is unavailable?'))"
 
-```sh
-python lab.py
-python -m unittest -v
-```
+## Decision
 
-See the checked-in results and test results for the local run. No live services were created.
+At a 0.15 cosine cutoff, the expected article ranked first for all 18 answerable examples and all six unrelated examples escalated. At 0.35, five relevant questions lost their match. The 0.05 result ties 0.15 on this set. Keep 0.15 as an experimental default and collect ambiguous cases before tuning further. The benchmark logs all mistakes, then times 240 warm local lookups. It excludes startup, network and model generation. Timing depends on the host.
 
-## Interview exercise
-
-Run the tests, explain each data flow and failure case, then modify a rule or metric, add a test and explain the limitations before representing the project as a demonstrated skill.
+The questions were written with knowledge of the small corpus. They measure regression behavior and source selection only. Returning a relevant article does not guarantee it resolves a question. The original 29-case fixture suite is separate. There is no live identity provider or LLM in this extension. Never accept a role directly from an untrusted request.

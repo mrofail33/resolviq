@@ -1,0 +1,17 @@
+test_blocked (test_desk.DeskTests.test_blocked) ... ok
+test_grounding (test_desk.DeskTests.test_grounding) ... ok
+test_limit (test_desk.DeskTests.test_limit) ... ok
+test_metrics (test_desk.DeskTests.test_metrics) ... ok
+test_role (test_desk.DeskTests.test_role) ... ok
+test_source (test_desk.DeskTests.test_source) ... ok
+test_unknown (test_desk.DeskTests.test_unknown) ... ok
+test_acl (test_lab.Tests.test_acl) ... ok
+test_fixture (test_lab.Tests.test_fixture) ... ok
+test_staff (test_lab.Tests.test_staff) ... ok
+test_unknown_role (test_lab.Tests.test_unknown_role) ... ok
+test_untrusted_data (test_lab.Tests.test_untrusted_data) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.097s
+
+OK
